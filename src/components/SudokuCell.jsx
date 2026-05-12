@@ -1,53 +1,57 @@
+// components/SudokuCell.jsx
 import React from "react";
 
-const SudokuCell = ({ data, onSelect, onChange, isSelected }) => {
+export default function SudokuCell({ data, isSelected, onSelect, onChange }) {
 	const { value, fixed, row, col, error } = data;
 
-	const handleClick = () => {
-		if (!fixed) {
-			onSelect(row, col);
+	function handleClick() {
+		onSelect(row, col);
+	}
+
+	function handleChange(e) {
+		const rawValue = e.target.value;
+
+		// فقط یک رقم از 1 تا 9 یا خالی
+		if (rawValue === "") {
+			onChange(row, col, null);
+			return;
 		}
-	};
 
-	const handleInputChange = (e) => {
-		const inputValue = parseInt(e.target.value, 10);
+		const parsed = Number(rawValue);
 
-		// Allow empty input (clearing the cell)
-		if (isNaN(inputValue) || inputValue < 1 || inputValue > 9) {
-			onChange(null);
-		} else {
-			onChange(inputValue);
+		if (!Number.isInteger(parsed) || parsed < 1 || parsed > 9) {
+			return;
 		}
-	};
 
-	// Determine cell styling
-	const cellClasses = [
+		onChange(row, col, parsed);
+	}
+
+	const classNames = [
 		"sudoku-cell",
 		fixed ? "fixed" : "editable",
 		error ? "error" : "",
 		isSelected ? "selected" : "",
-		`border-right-${col % 3 === 2 ? "bold" : "normal"}`,
-		`border-bottom-${row % 3 === 2 ? "bold" : "normal"}`,
+		col % 3 === 2 && col !== 8 ? "border-right-bold" : "",
+		row % 3 === 2 && row !== 8 ? "border-bottom-bold" : "",
 	]
 		.filter(Boolean)
 		.join(" ");
 
 	return (
-		<div className={cellClasses} onClick={handleClick}>
+		<div className={classNames} onClick={handleClick}>
 			{fixed ? (
-				<span className="value fixed-value">{value}</span>
+				<span className="cell-value">{value}</span>
 			) : (
 				<input
+					className="cell-input"
 					type="text"
-					value={value || ""}
-					onChange={handleInputChange}
-					className={`value ${error ? "input-error" : ""}`}
-					maxLength="1"
-					disabled={fixed}
+					inputMode="numeric"
+					pattern="[1-9]*"
+					maxLength={1}
+					value={value ?? ""}
+					onChange={handleChange}
 				/>
 			)}
 		</div>
 	);
-};
-
-export default SudokuCell;
+}
